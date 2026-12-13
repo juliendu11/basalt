@@ -42,6 +42,18 @@ const routes = {
     tokens: [{"old":"/unsubscribe/:token","type":0,"val":"unsubscribe","end":""},{"old":"/unsubscribe/:token","type":1,"val":"token","end":""}],
     types: placeholder as Registry['unsubscribe.confirm']['types'],
   },
+  'unsubscribe.one_click_page': {
+    methods: ["GET","HEAD"],
+    pattern: '/unsubscribe/:token/one-click',
+    tokens: [{"old":"/unsubscribe/:token/one-click","type":0,"val":"unsubscribe","end":""},{"old":"/unsubscribe/:token/one-click","type":1,"val":"token","end":""},{"old":"/unsubscribe/:token/one-click","type":0,"val":"one-click","end":""}],
+    types: placeholder as Registry['unsubscribe.one_click_page']['types'],
+  },
+  'unsubscribe.one_click': {
+    methods: ["POST"],
+    pattern: '/unsubscribe/:token/one-click',
+    tokens: [{"old":"/unsubscribe/:token/one-click","type":0,"val":"unsubscribe","end":""},{"old":"/unsubscribe/:token/one-click","type":1,"val":"token","end":""},{"old":"/unsubscribe/:token/one-click","type":0,"val":"one-click","end":""}],
+    types: placeholder as Registry['unsubscribe.one_click']['types'],
+  },
   'new_account.create': {
     methods: ["GET","HEAD"],
     pattern: '/signup',
@@ -413,6 +425,36 @@ const routes = {
     pattern: '/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId',
     tokens: [{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":0,"val":"settings","end":""},{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":0,"val":"api-keys","end":""},{"old":"/organizations/:organizationId/projects/:projectId/settings/api-keys/:apiKeyId","type":1,"val":"apiKeyId","end":""}],
     types: placeholder as Registry['api_keys.destroy']['types'],
+  },
+  'broadcasts.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts',
+    tokens: [{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":0,"val":"broadcasts","end":""}],
+    types: placeholder as Registry['broadcasts.index']['types'],
+  },
+  'broadcasts.store': {
+    methods: ["POST"],
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts',
+    tokens: [{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts","type":0,"val":"broadcasts","end":""}],
+    types: placeholder as Registry['broadcasts.store']['types'],
+  },
+  'broadcasts.send': {
+    methods: ["POST"],
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send',
+    tokens: [{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":0,"val":"broadcasts","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":1,"val":"broadcastId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send","type":0,"val":"send","end":""}],
+    types: placeholder as Registry['broadcasts.send']['types'],
+  },
+  'broadcasts.cancel': {
+    methods: ["POST"],
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel',
+    tokens: [{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":0,"val":"broadcasts","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":1,"val":"broadcastId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel","type":0,"val":"cancel","end":""}],
+    types: placeholder as Registry['broadcasts.cancel']['types'],
+  },
+  'broadcasts.destroy': {
+    methods: ["DELETE"],
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId',
+    tokens: [{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId","type":0,"val":"broadcasts","end":""},{"old":"/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId","type":1,"val":"broadcastId","end":""}],
+    types: placeholder as Registry['broadcasts.destroy']['types'],
   },
   'email_templates.index': {
     methods: ["GET","HEAD"],
@@ -839,6 +881,18 @@ const routes = {
     pattern: '/api/v1/contacts/:contactId/tags/:tagId',
     tokens: [{"old":"/api/v1/contacts/:contactId/tags/:tagId","type":0,"val":"api","end":""},{"old":"/api/v1/contacts/:contactId/tags/:tagId","type":0,"val":"v1","end":""},{"old":"/api/v1/contacts/:contactId/tags/:tagId","type":0,"val":"contacts","end":""},{"old":"/api/v1/contacts/:contactId/tags/:tagId","type":1,"val":"contactId","end":""},{"old":"/api/v1/contacts/:contactId/tags/:tagId","type":0,"val":"tags","end":""},{"old":"/api/v1/contacts/:contactId/tags/:tagId","type":1,"val":"tagId","end":""}],
     types: placeholder as Registry['api.contacts.tags.detach']['types'],
+  },
+  'api.emails.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/emails',
+    tokens: [{"old":"/api/v1/emails","type":0,"val":"api","end":""},{"old":"/api/v1/emails","type":0,"val":"v1","end":""},{"old":"/api/v1/emails","type":0,"val":"emails","end":""}],
+    types: placeholder as Registry['api.emails.store']['types'],
+  },
+  'api.broadcasts.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/broadcasts',
+    tokens: [{"old":"/api/v1/broadcasts","type":0,"val":"api","end":""},{"old":"/api/v1/broadcasts","type":0,"val":"v1","end":""},{"old":"/api/v1/broadcasts","type":0,"val":"broadcasts","end":""}],
+    types: placeholder as Registry['api.broadcasts.store']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

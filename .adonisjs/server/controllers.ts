@@ -7,12 +7,17 @@ export const controllers = {
   ApiKeys: () => import('#controllers/api_keys_controller'),
   api: {
     v1: {
+      Broadcasts: () => import('#controllers/api/v1/broadcasts_controller'),
       ContactTags: () => import('#controllers/api/v1/contact_tags_controller'),
       Contacts: () => import('#controllers/api/v1/contacts_controller'),
+      Emails: () => import('#controllers/api/v1/emails_controller'),
     },
   },
   audit: {
     AuditLog: () => import('#controllers/audit/audit_log_controller'),
+  },
+  broadcasts: {
+    Broadcasts: () => import('#controllers/broadcasts/broadcasts_controller'),
   },
   campaigns: {
     CampaignBuilders: () => import('#controllers/campaigns/campaign_builders_controller'),

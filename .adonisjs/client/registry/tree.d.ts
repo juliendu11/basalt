@@ -13,6 +13,8 @@ export interface ApiDefinition {
   unsubscribe: {
     show: typeof routes['unsubscribe.show']
     confirm: typeof routes['unsubscribe.confirm']
+    oneClickPage: typeof routes['unsubscribe.one_click_page']
+    oneClick: typeof routes['unsubscribe.one_click']
   }
   newAccount: {
     create: typeof routes['new_account.create']
@@ -100,6 +102,13 @@ export interface ApiDefinition {
     index: typeof routes['api_keys.index']
     store: typeof routes['api_keys.store']
     destroy: typeof routes['api_keys.destroy']
+  }
+  broadcasts: {
+    index: typeof routes['broadcasts.index']
+    store: typeof routes['broadcasts.store']
+    send: typeof routes['broadcasts.send']
+    cancel: typeof routes['broadcasts.cancel']
+    destroy: typeof routes['broadcasts.destroy']
   }
   emailTemplates: {
     index: typeof routes['email_templates.index']
@@ -199,6 +208,12 @@ export interface ApiDefinition {
         attach: typeof routes['api.contacts.tags.attach']
         detach: typeof routes['api.contacts.tags.detach']
       }
+    }
+    emails: {
+      store: typeof routes['api.emails.store']
+    }
+    broadcasts: {
+      store: typeof routes['api.broadcasts.store']
     }
   }
 }

@@ -14,10 +14,12 @@ import app from '@adonisjs/core/services/app'
 import ScheduledTaskRegistry from '#services/jobs/scheduled_task_registry'
 import QueueDispatcher from '#services/jobs/queue_dispatcher'
 import ExecutionSchedulerService from '#services/automation/execution_scheduler_service'
+import BroadcastService from '#services/broadcasts/broadcast_service'
 
 const scheduledTaskRegistry = await app.container.make(ScheduledTaskRegistry)
 const queueDispatcher = await app.container.make(QueueDispatcher)
 const executionSchedulerService = await app.container.make(ExecutionSchedulerService)
+const broadcastService = await app.container.make(BroadcastService)
 
 /**
  * Nightly full-recompute safety net for every segment of every project
@@ -103,4 +105,8 @@ scheduledTaskRegistry.register(
   async () => {
     await queueDispatcher.dispatch('statistics', 'statistics.aggregate_daily', {})
   }
+)
+
+scheduledTaskRegistry.register('broadcasts.sweep', { type: 'interval', everySeconds: 60 }, () =>
+  broadcastService.sweep()
 )

@@ -79,6 +79,30 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/unsubscribe_controller').default['confirm']>>>
     }
   }
+  'unsubscribe.one_click_page': {
+    methods: ["GET","HEAD"]
+    pattern: '/unsubscribe/:token/one-click'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { token: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/unsubscribe_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/unsubscribe_controller').default['show']>>>
+    }
+  }
+  'unsubscribe.one_click': {
+    methods: ["POST"]
+    pattern: '/unsubscribe/:token/one-click'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { token: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/unsubscribe_controller').default['oneClick']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/unsubscribe_controller').default['oneClick']>>>
+    }
+  }
   'new_account.create': {
     methods: ["GET","HEAD"]
     pattern: '/signup'
@@ -821,6 +845,66 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_keys_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_keys_controller').default['destroy']>>>
+    }
+  }
+  'broadcasts.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { organizationId: ParamValue; projectId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['index']>>>
+    }
+  }
+  'broadcasts.store': {
+    methods: ["POST"]
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/broadcast').createBroadcastValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { organizationId: ParamValue; projectId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/broadcast').createBroadcastValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'broadcasts.send': {
+    methods: ["POST"]
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/send'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/broadcast').sendBroadcastValidator)>>
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { organizationId: ParamValue; projectId: ParamValue; broadcastId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/broadcast').sendBroadcastValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['send']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['send']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'broadcasts.cancel': {
+    methods: ["POST"]
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId/cancel'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { organizationId: ParamValue; projectId: ParamValue; broadcastId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['cancel']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['cancel']>>>
+    }
+  }
+  'broadcasts.destroy': {
+    methods: ["DELETE"]
+    pattern: '/organizations/:organizationId/projects/:projectId/broadcasts/:broadcastId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { organizationId: ParamValue; projectId: ParamValue; broadcastId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/broadcasts/broadcasts_controller').default['destroy']>>>
     }
   }
   'email_templates.index': {
@@ -1673,6 +1757,30 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/api/v1/contact_tags_controller').default['detach']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api/v1/contact_tags_controller').default['detach']>>>
+    }
+  }
+  'api.emails.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/emails'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/email').createEmailFromLayoutValidator)>|InferInput<(typeof import('#validators/email').createEmailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/email').createEmailFromLayoutValidator)>|InferInput<(typeof import('#validators/email').createEmailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api/v1/emails_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api/v1/emails_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'api.broadcasts.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/broadcasts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/broadcast').createBroadcastValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/broadcast').createBroadcastValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api/v1/broadcasts_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api/v1/broadcasts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
 }

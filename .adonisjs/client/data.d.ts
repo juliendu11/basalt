@@ -8,6 +8,7 @@ import type { InferData, InferVariants } from '@adonisjs/core/types/transformers
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type ApiKeyTransformer from '#transformers/api_key_transformer'
 import type AuditLogTransformer from '#transformers/audit_log_transformer'
+import type BroadcastTransformer from '#transformers/broadcast_transformer'
 import type CampaignGraphTransformer from '#transformers/campaign_graph_transformer'
 import type CampaignTransformer from '#transformers/campaign_transformer'
 import type CampaignVersionTransformer from '#transformers/campaign_version_transformer'
@@ -34,6 +35,10 @@ export namespace Data {
   export type AuditLog = InferData<AuditLogTransformer>
   export namespace AuditLog {
     export type Variants = InferVariants<AuditLogTransformer>
+  }
+  export type Broadcast = InferData<BroadcastTransformer>
+  export namespace Broadcast {
+    export type Variants = InferVariants<BroadcastTransformer>
   }
   export type CampaignGraph = InferData<CampaignGraphTransformer>
   export namespace CampaignGraph {
