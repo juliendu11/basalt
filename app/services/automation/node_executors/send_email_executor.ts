@@ -1,7 +1,5 @@
 import { inject } from '@adonisjs/core'
-import nodemailer from 'nodemailer'
 import { DateTime } from 'luxon'
-import env from '#start/env'
 import type CampaignExecution from '#models/campaign_execution'
 import type CampaignNode from '#models/campaign_node'
 import type Contact from '#models/contact'
@@ -9,16 +7,8 @@ import CampaignVersion from '#models/campaign_version'
 import Campaign from '#models/campaign'
 import Project from '#models/project'
 import SmtpConnector from '#models/smtp_connector'
-import SmtpConnectorService from '#services/smtp/smtp_connector_service'
 import IdempotentOperation from '#services/jobs/idempotent_operation'
-import DeliveryTokenService from '#services/tracking/delivery_token_service'
-import TrackingContentRewriter from '#services/tracking/tracking_content_rewriter'
-import UnsubscribeService from '#services/unsubscribe/unsubscribe_service'
-import {
-  renderVariables,
-  renderTextVariables,
-  type VariableContext,
-} from '#services/emails/variable_renderer'
+import EmailDispatchService from '#services/emails/email_dispatch_service'
 import RetryableError from '#exceptions/retryable_error'
 import NonRetryableError from '#exceptions/non_retryable_error'
 import type { NextStep, NodeExecutor } from '#services/automation/node_executor'
@@ -35,7 +25,6 @@ interface FrozenSendEmailConfig {
 }
 
 const TERMINAL_STATUSES = ['sent', 'delivered', 'failed', 'bounced']
-const SEND_TIMEOUT_MS = 15_000
 
 /**
  * The most safety-critical executor in the engine: the one whose side
@@ -50,11 +39,8 @@ const SEND_TIMEOUT_MS = 15_000
 @inject()
 export default class SendEmailExecutor implements NodeExecutor {
   constructor(
-    protected smtpConnectorService: SmtpConnectorService,
     protected idempotentOperation: IdempotentOperation,
-    protected deliveryTokenService: DeliveryTokenService,
-    protected trackingContentRewriter: TrackingContentRewriter,
-    protected unsubscribeService: UnsubscribeService
+    protected emailDispatchService: EmailDispatchService
   ) {}
 
   async execute(
@@ -140,7 +126,13 @@ export default class SendEmailExecutor implements NodeExecutor {
     }
 
     try {
-      const info = await this.#send(connector, config, contact, project, reservation.rowId)
+      const info = await this.emailDispatchService.send(
+        connector,
+        config,
+        contact,
+        project,
+        reservation.rowId
+      )
 
       await this.idempotentOperation.complete('email_deliveries', reservation.rowId, 'processing', {
         status: 'sent',
@@ -169,90 +161,6 @@ export default class SendEmailExecutor implements NodeExecutor {
 
       throw classified
     }
-  }
-
-  async #send(
-    connector: SmtpConnector,
-    config: FrozenSendEmailConfig,
-    contact: Contact,
-    project: Project,
-    deliveryId: number
-  ): Promise<{ messageId?: string }> {
-    const decrypted = this.smtpConnectorService.decryptedConfig(connector)
-
-    const transport = nodemailer.createTransport({
-      host: decrypted.host,
-      port: decrypted.port,
-      secure: decrypted.encryption === 'ssl',
-      requireTLS: decrypted.encryption === 'tls',
-      auth: { user: decrypted.username, pass: decrypted.password },
-      connectionTimeout: SEND_TIMEOUT_MS,
-      greetingTimeout: SEND_TIMEOUT_MS,
-      socketTimeout: SEND_TIMEOUT_MS,
-    })
-
-    // `{{ contact.firstname }}`/`{{ project.name }}`/`{{ unsubscribe_url }}`
-    // (docs/plans/08-email-templates.md § Domain concepts) are rendered
-    // against the FROZEN subject/htmlContent/textContent — never the live
-    // `Email` — applied to all three fields, not just the HTML body, since
-    // the token syntax is generic text substitution. This must run BEFORE
-    // `TrackingContentRewriter` below: `{{ unsubscribe_url }}` typically sits
-    // inside an authored `<a href="...">`, and link/pixel rewriting needs to
-    // see the real, final URL, not the literal token
-    // (docs/plans/17-unsubscribe.md § Backend architecture, Implementation
-    // step 10).
-    const variableContext: VariableContext = {
-      contact: {
-        firstname: contact.firstName ?? '',
-        lastname: contact.lastName ?? '',
-        email: contact.email,
-        phone: contact.phone ?? '',
-        company: contact.company ?? '',
-        country: contact.country ?? '',
-        city: contact.city ?? '',
-        language: contact.language ?? '',
-        timezone: contact.timezone ?? '',
-      },
-      project: { name: project.name },
-      subject: config.subject,
-      unsubscribeUrl: await this.unsubscribeService.urlFor(project, contact),
-    }
-
-    // Subject and text are plain text (an SMTP header, a text/plain body) —
-    // HTML-escaping them would corrupt a contact field containing `&`, `<`,
-    // etc. into literal entities (variable_renderer.ts).
-    const renderedSubject = renderTextVariables(config.subject, variableContext)
-    const renderedHtml = renderVariables(config.htmlContent, variableContext)
-    const renderedText = config.textContent
-      ? renderTextVariables(config.textContent, variableContext)
-      : null
-
-    // Pixel/link rewriting operates on a LOCAL COPY of the frozen
-    // `htmlContent` — the published `node.config` itself, gelé at
-    // publication (decisions/ADR-004-campaign-versioning.md), is never
-    // mutated (docs/plans/16-email-tracking.md § Domain concepts:
-    // `TrackingContentRewriter` "opère sur le HTML déjà figé... pas au
-    // moment de la publication"). The token can only be computed once the
-    // `email_deliveries` row's own id exists, i.e. after the idempotency
-    // reservation succeeded — hence this happening here, in `#send()`, not
-    // earlier.
-    const deliveryToken = this.deliveryTokenService.encode(deliveryId)
-    const trackedHtml = this.trackingContentRewriter.rewrite(
-      renderedHtml,
-      deliveryToken,
-      env.get('APP_URL')
-    )
-
-    return transport.sendMail({
-      from: config.senderName
-        ? `"${config.senderName}" <${config.senderEmail}>`
-        : config.senderEmail,
-      to: contact.email,
-      replyTo: config.replyTo ?? undefined,
-      subject: renderedSubject,
-      html: trackedHtml,
-      text: renderedText ?? undefined,
-    })
   }
 
   async #resolveConnector(

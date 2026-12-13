@@ -43,6 +43,14 @@ export default class UnsubscribeController {
     })
   }
 
+  /** `List-Unsubscribe-Post` target; same silent answer for an unknown token. */
+  async oneClick({ params, response }: HttpContext) {
+    const contact = await this.unsubscribeTokenService.resolve(params.token)
+    if (contact) await this.unsubscribeService.unsubscribe(contact, 'link')
+
+    return response.status(200).send('')
+  }
+
   async confirm({ params, inertia }: HttpContext) {
     const contact = await this.unsubscribeTokenService.resolve(params.token)
 

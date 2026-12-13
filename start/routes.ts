@@ -46,6 +46,15 @@ router
   .post('/unsubscribe/:token', [controllers.Unsubscribe, 'confirm'])
   .as('unsubscribe.confirm')
   .use(webhookThrottle)
+// RFC 8058 one-click: POSTed by the mail provider, so no session and no CSRF.
+// A client without one-click support GETs the same URL: show the confirm page.
+router
+  .get('/unsubscribe/:token/one-click', [controllers.Unsubscribe, 'show'])
+  .as('unsubscribe.one_click_page')
+router
+  .post('/unsubscribe/:token/one-click', [controllers.Unsubscribe, 'oneClick'])
+  .as('unsubscribe.one_click')
+  .use(webhookThrottle)
 
 router
   .group(() => {
@@ -302,6 +311,31 @@ router
                 router
                   .delete('/settings/api-keys/:apiKeyId', [controllers.ApiKeys, 'destroy'])
                   .as('api_keys.destroy')
+
+                router
+                  .get('/broadcasts', [controllers.broadcasts.Broadcasts, 'index'])
+                  .as('broadcasts.index')
+                router
+                  .post('/broadcasts', [controllers.broadcasts.Broadcasts, 'store'])
+                  .as('broadcasts.store')
+                router
+                  .post('/broadcasts/:broadcastId/send', [
+                    controllers.broadcasts.Broadcasts,
+                    'send',
+                  ])
+                  .as('broadcasts.send')
+                router
+                  .post('/broadcasts/:broadcastId/cancel', [
+                    controllers.broadcasts.Broadcasts,
+                    'cancel',
+                  ])
+                  .as('broadcasts.cancel')
+                router
+                  .delete('/broadcasts/:broadcastId', [
+                    controllers.broadcasts.Broadcasts,
+                    'destroy',
+                  ])
+                  .as('broadcasts.destroy')
 
                 router
                   .get('/email-templates', [controllers.emailTemplates.EmailTemplates, 'index'])
@@ -618,6 +652,8 @@ router
     router
       .delete('/contacts/:contactId/tags/:tagId', [controllers.api.v1.ContactTags, 'detach'])
       .as('api.contacts.tags.detach')
+    router.post('/emails', [controllers.api.v1.Emails, 'store']).as('api.emails.store')
+    router.post('/broadcasts', [controllers.api.v1.Broadcasts, 'store']).as('api.broadcasts.store')
   })
   .prefix('/api/v1')
   .use([middleware.apiKeyAuth(), apiThrottle])

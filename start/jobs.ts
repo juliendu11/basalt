@@ -13,6 +13,7 @@
 
 import app from '@adonisjs/core/services/app'
 import JobHandlerRegistry from '#services/jobs/job_handler_registry'
+import { sendBroadcastEmailJob, startBroadcastJob } from '#services/broadcasts/broadcast_service'
 import { recomputeSegmentJob } from '#services/segments/segment_recompute_service'
 import { advanceExecutionJob } from '#services/automation/campaign_engine_service'
 import { enrollBatchJob } from '#services/campaigns/campaign_enrollment_service'
@@ -26,3 +27,5 @@ jobHandlerRegistry.register('campaign-engine', 'campaign-engine.advance', advanc
 jobHandlerRegistry.register('campaign-engine', 'campaign.enroll_batch', enrollBatchJob)
 jobHandlerRegistry.register('tracking', 'tracking.process_event', processTrackingEventJob)
 jobHandlerRegistry.register('statistics', 'statistics.aggregate_daily', aggregateDailyStatsJob)
+jobHandlerRegistry.register('emails', 'broadcast.start', startBroadcastJob)
+jobHandlerRegistry.register('emails', 'broadcast.send', sendBroadcastEmailJob)
