@@ -10,6 +10,8 @@ export type ScannedRoutes = {
     'smtp_webhooks.handle': { paramsTuple: [ParamValue,ParamValue]; params: {'connectorId': ParamValue,'secret': ParamValue} }
     'unsubscribe.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'unsubscribe.confirm': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
+    'unsubscribe.one_click_page': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
+    'unsubscribe.one_click': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
@@ -72,6 +74,11 @@ export type ScannedRoutes = {
     'api_keys.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'api_keys.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'api_keys.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'apiKeyId': ParamValue} }
+    'broadcasts.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'broadcasts.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'broadcasts.send': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'broadcastId': ParamValue} }
+    'broadcasts.cancel': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'broadcastId': ParamValue} }
+    'broadcasts.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'broadcastId': ParamValue} }
     'email_templates.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.create': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
@@ -143,12 +150,15 @@ export type ScannedRoutes = {
     'api.contacts.destroy': { paramsTuple: [ParamValue]; params: {'contactId': ParamValue} }
     'api.contacts.tags.attach': { paramsTuple: [ParamValue]; params: {'contactId': ParamValue} }
     'api.contacts.tags.detach': { paramsTuple: [ParamValue,ParamValue]; params: {'contactId': ParamValue,'tagId': ParamValue} }
+    'api.emails.store': { paramsTuple?: []; params?: {} }
+    'api.broadcasts.store': { paramsTuple?: []; params?: {} }
   }
   GET: {
     'home': { paramsTuple?: []; params?: {} }
     'tracking.open': { paramsTuple: [ParamValue]; params: {'deliveryToken': ParamValue} }
     'tracking.click': { paramsTuple: [ParamValue]; params: {'deliveryToken': ParamValue} }
     'unsubscribe.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
+    'unsubscribe.one_click_page': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'organizations.index': { paramsTuple?: []; params?: {} }
@@ -172,6 +182,7 @@ export type ScannedRoutes = {
     'tags.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'tags.edit': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'tagId': ParamValue} }
     'api_keys.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'broadcasts.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.create': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.edit': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'templateId': ParamValue} }
@@ -206,6 +217,7 @@ export type ScannedRoutes = {
     'tracking.open': { paramsTuple: [ParamValue]; params: {'deliveryToken': ParamValue} }
     'tracking.click': { paramsTuple: [ParamValue]; params: {'deliveryToken': ParamValue} }
     'unsubscribe.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
+    'unsubscribe.one_click_page': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'organizations.index': { paramsTuple?: []; params?: {} }
@@ -229,6 +241,7 @@ export type ScannedRoutes = {
     'tags.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'tags.edit': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'tagId': ParamValue} }
     'api_keys.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'broadcasts.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.create': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.edit': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'templateId': ParamValue} }
@@ -261,6 +274,7 @@ export type ScannedRoutes = {
   POST: {
     'smtp_webhooks.handle': { paramsTuple: [ParamValue,ParamValue]; params: {'connectorId': ParamValue,'secret': ParamValue} }
     'unsubscribe.confirm': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
+    'unsubscribe.one_click': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
@@ -282,6 +296,9 @@ export type ScannedRoutes = {
     'custom_field_definitions.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'tags.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'api_keys.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'broadcasts.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'broadcasts.send': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'broadcastId': ParamValue} }
+    'broadcasts.cancel': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'broadcastId': ParamValue} }
     'email_templates.store': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
     'email_templates.duplicate': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'templateId': ParamValue} }
     'email_templates.preview': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'templateId': ParamValue} }
@@ -311,6 +328,8 @@ export type ScannedRoutes = {
     'invitations.decline': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'api.contacts.store': { paramsTuple?: []; params?: {} }
     'api.contacts.tags.attach': { paramsTuple: [ParamValue]; params: {'contactId': ParamValue} }
+    'api.emails.store': { paramsTuple?: []; params?: {} }
+    'api.broadcasts.store': { paramsTuple?: []; params?: {} }
   }
   PATCH: {
     'organizations.update': { paramsTuple: [ParamValue]; params: {'organizationId': ParamValue} }
@@ -339,6 +358,7 @@ export type ScannedRoutes = {
     'custom_field_definitions.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'customFieldDefinitionId': ParamValue} }
     'tags.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'tagId': ParamValue} }
     'api_keys.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'apiKeyId': ParamValue} }
+    'broadcasts.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'broadcastId': ParamValue} }
     'email_templates.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'templateId': ParamValue} }
     'email_layouts.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'layoutId': ParamValue} }
     'emails.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'emailId': ParamValue} }

@@ -40,6 +40,7 @@ Basalt deliberately keeps the parts of Mautic that teams actually rely on:
 - **Per-campaign email activity** — a page listing what the campaign has already sent (one row per
   contact, with delivery status and open/click engagement) next to what its active executions are
   projected to send next and to whom, each list independently paginated.
+- **Broadcasts** — send one email to a segment, now or scheduled, with progress and cancel.
 - **Email templates** — reusable starting points, previewable, duplicable.
 - **Statistics & dashboards** — sends, deliveries, opens, clicks, bounces, unsubscribes, plus open/click/bounce rates,
   per project and per campaign, over `today` / 7d / 30d / custom ranges.

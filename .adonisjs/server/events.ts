@@ -3,6 +3,7 @@
  * DO NOT EDIT manually
  */
 
+import BroadcastLaunched from '#events/broadcast_launched'
 import CampaignActivated from '#events/campaign_activated'
 import CampaignArchived from '#events/campaign_archived'
 import CampaignCompleted from '#events/campaign_completed'
@@ -48,6 +49,7 @@ import SmtpConnectorDeleted from '#events/smtp_connector_deleted'
 import SmtpConnectorUpdated from '#events/smtp_connector_updated'
 
 export const events = {
+  BroadcastLaunched: BroadcastLaunched,
   CampaignActivated: CampaignActivated,
   CampaignArchived: CampaignArchived,
   CampaignCompleted: CampaignCompleted,

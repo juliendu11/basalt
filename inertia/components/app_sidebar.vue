@@ -12,6 +12,7 @@ import {
   FunnelIcon,
   PaperAirplaneIcon,
   EnvelopeIcon,
+  MegaphoneIcon,
   DocumentTextIcon,
   RectangleGroupIcon,
   InboxIcon,
@@ -108,6 +109,19 @@ function isActiveAny(components: string[]): boolean {
             >
               <PaperAirplaneIcon class="h-6 w-6" />
               Campaigns
+            </Link>
+          </li>
+          <li>
+            <Link
+              route="broadcasts.index"
+              :params="{
+                organizationId: page.props.currentOrganization.id,
+                projectId: page.props.currentProject.id,
+              }"
+              :class="{ 'menu-active': isActiveSection('broadcasts/') }"
+            >
+              <MegaphoneIcon class="h-6 w-6" />
+              Broadcasts
             </Link>
           </li>
           <li>

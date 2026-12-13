@@ -49,6 +49,7 @@ const shieldConfig = defineConfig({
      */
     exceptRoutes: (ctx) =>
       ctx.route?.pattern === '/webhooks/smtp/:connectorId/:secret' ||
+      ctx.route?.pattern === '/unsubscribe/:token/one-click' ||
       Boolean(ctx.route?.pattern.startsWith('/api/v1/')),
 
     /**

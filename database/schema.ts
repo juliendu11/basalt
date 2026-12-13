@@ -56,6 +56,45 @@ export class AuditLogSchema extends BaseModel {
   declare projectId: number | null
 }
 
+export class BroadcastSchema extends BaseModel {
+  static $columns = ['completedAt', 'createdAt', 'emailId', 'htmlContent', 'id', 'name', 'projectId', 'recipientsCount', 'replyTo', 'scheduledAt', 'segmentId', 'senderEmail', 'senderName', 'status', 'subject', 'textContent', 'updatedAt'] as const
+  $columns = BroadcastSchema.$columns
+  @column.dateTime()
+  declare completedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare emailId: number | null
+  @column()
+  declare htmlContent: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare projectId: number
+  @column()
+  declare recipientsCount: number
+  @column()
+  declare replyTo: string | null
+  @column.dateTime()
+  declare scheduledAt: DateTime | null
+  @column()
+  declare segmentId: number | null
+  @column()
+  declare senderEmail: string | null
+  @column()
+  declare senderName: string | null
+  @column()
+  declare status: string
+  @column()
+  declare subject: string | null
+  @column()
+  declare textContent: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class CampaignSchema extends BaseModel {
   static $columns = ['createdAt', 'description', 'draftVersionId', 'enrollExistingMembers', 'id', 'name', 'projectId', 'publishedVersionId', 'reentryPolicy', 'status', 'updatedAt'] as const
   $columns = CampaignSchema.$columns
@@ -386,10 +425,12 @@ export class EmailSchema extends BaseModel {
 }
 
 export class EmailDeliverySchema extends BaseModel {
-  static $columns = ['attemptCount', 'campaignExecutionId', 'campaignId', 'contactId', 'createdAt', 'deliveredAt', 'emailId', 'id', 'idempotencyKey', 'lastError', 'projectId', 'providerMessageId', 'sentAt', 'smtpConnectorId', 'status', 'updatedAt'] as const
+  static $columns = ['attemptCount', 'broadcastId', 'campaignExecutionId', 'campaignId', 'contactId', 'createdAt', 'deliveredAt', 'emailId', 'id', 'idempotencyKey', 'lastError', 'projectId', 'providerMessageId', 'sentAt', 'smtpConnectorId', 'status', 'updatedAt'] as const
   $columns = EmailDeliverySchema.$columns
   @column()
   declare attemptCount: number
+  @column()
+  declare broadcastId: number | null
   @column()
   declare campaignExecutionId: number | null
   @column()

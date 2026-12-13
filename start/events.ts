@@ -48,6 +48,7 @@ import EmailBounced from '#events/email_bounced'
 import EmailComplained from '#events/email_complained'
 import ContactUnsubscribed from '#events/contact_unsubscribed'
 import ContactResubscribed from '#events/contact_resubscribed'
+import BroadcastLaunched from '#events/broadcast_launched'
 import logger from '@adonisjs/core/services/logger'
 import hrTime from 'pretty-hrtime'
 
@@ -94,6 +95,7 @@ emitter.listen(SegmentMembershipRemoved, [
   () => import('#listeners/cancel_enrollments_on_segment_membership_removed'),
 ])
 emitter.listen(CampaignEnrollmentCreated, [() => import('#listeners/write_audit_log')])
+emitter.listen(BroadcastLaunched, [() => import('#listeners/write_audit_log')])
 emitter.listen(EmailDelivered, [() => import('#listeners/write_audit_log')])
 emitter.listen(EmailBounced, [() => import('#listeners/write_audit_log')])
 emitter.listen(EmailComplained, [() => import('#listeners/write_audit_log')])

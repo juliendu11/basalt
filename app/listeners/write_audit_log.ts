@@ -24,6 +24,7 @@ import EmailUpdated from '#events/email_updated'
 import EmailDeleted from '#events/email_deleted'
 import EmailPublished from '#events/email_published'
 import CampaignActivated from '#events/campaign_activated'
+import BroadcastLaunched from '#events/broadcast_launched'
 import CampaignPaused from '#events/campaign_paused'
 import CampaignResumed from '#events/campaign_resumed'
 import CampaignArchived from '#events/campaign_archived'
@@ -59,6 +60,7 @@ type AuditableEvent =
   | EmailUpdated
   | EmailDeleted
   | EmailPublished
+  | BroadcastLaunched
   | CampaignActivated
   | CampaignPaused
   | CampaignResumed
@@ -399,6 +401,18 @@ export default class WriteAuditLog {
         entityType: 'email',
         entityId: event.email.id,
         metadata: { name: event.email.name },
+      }
+    }
+
+    if (event instanceof BroadcastLaunched) {
+      return {
+        organizationId: await this.#organizationIdForProject(event.broadcast.projectId),
+        projectId: event.broadcast.projectId,
+        actorUserId: event.actor.id,
+        action: 'broadcast.launched',
+        entityType: 'broadcast',
+        entityId: event.broadcast.id,
+        metadata: { name: event.broadcast.name },
       }
     }
 
