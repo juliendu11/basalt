@@ -8,7 +8,7 @@ import Contact from '#models/contact'
 import Email from '#models/email'
 import Project from '#models/project'
 import Segment from '#models/segment'
-import SmtpConnector from '#models/smtp_connector'
+import SmtpConnectorService from '#services/smtp/smtp_connector_service'
 import type User from '#models/user'
 import BroadcastLaunched from '#events/broadcast_launched'
 import BusinessRuleViolation from '#exceptions/business_rule_violation'
@@ -36,7 +36,8 @@ const sqlDate = (date: DateTime) => date.toSQL({ includeOffset: false })!
 export default class BroadcastService {
   constructor(
     protected queueDispatcher: QueueDispatcher,
-    protected emailDispatchService: EmailDispatchService
+    protected emailDispatchService: EmailDispatchService,
+    protected smtpConnectorService: SmtpConnectorService
   ) {}
 
   /** `email` and `segment` are looked up inside the project: foreign ids 404. */
@@ -81,8 +82,10 @@ export default class BroadcastService {
     if (!UNSUBSCRIBE_TOKEN.test(htmlContent)) {
       throw new BusinessRuleViolation('Add {{ unsubscribe_url }} to the email before sending it.')
     }
-    if (!(await this.#defaultConnector(broadcast.projectId))) {
-      throw new BusinessRuleViolation('No enabled default SMTP connector for this project.')
+    if (
+      !(await this.smtpConnectorService.resolveForSend(broadcast.projectId, email.smtpConnectorId))
+    ) {
+      throw new BusinessRuleViolation('No enabled SMTP connector available for this email.')
     }
 
     const now = DateTime.now()
@@ -101,6 +104,7 @@ export default class BroadcastService {
         sender_name: email.senderName,
         sender_email: email.senderEmail,
         reply_to: email.replyTo,
+        smtp_connector_id: email.smtpConnectorId,
         updated_at: sqlDate(now),
       })
     if (!Number(updated)) throw new BusinessRuleViolation('This broadcast was already launched.')
@@ -206,7 +210,10 @@ export default class BroadcastService {
 
     let messageId: string | undefined
     try {
-      const connector = await this.#defaultConnector(broadcast.projectId)
+      const connector = await this.smtpConnectorService.resolveForSend(
+        broadcast.projectId,
+        broadcast.smtpConnectorId
+      )
       if (!connector) throw new NonRetryableError('No SMTP connector available to send this email.')
 
       const project = await Project.findOrFail(broadcast.projectId)
@@ -287,14 +294,6 @@ export default class BroadcastService {
       .where('id', broadcastId)
       .where('status', 'sending')
       .update({ status: 'sent', completed_at: now, updated_at: now })
-  }
-
-  #defaultConnector(projectId: number) {
-    return SmtpConnector.query()
-      .withScopes((scopes) => scopes.forProject({ id: projectId }))
-      .withScopes((scopes) => scopes.default())
-      .where('enabled', true)
-      .first()
   }
 
   #dispatchStart(broadcastId: number) {

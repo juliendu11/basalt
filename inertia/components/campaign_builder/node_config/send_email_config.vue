@@ -24,7 +24,7 @@ defineProps<{
     </label>
 
     <label class="form-control">
-      <span class="label-text mb-1">SMTP connector (optional, defaults to project default)</span>
+      <span class="label-text mb-1">SMTP connector (optional, overrides the email's)</span>
       <select
         class="select select-bordered select-sm"
         :value="config.smtpConnectorId ?? ''"
@@ -37,7 +37,7 @@ defineProps<{
           }
         "
       >
-        <option value="">Project default</option>
+        <option value="">Email's connector</option>
         <option v-for="c in smtpConnectors" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
     </label>

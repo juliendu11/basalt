@@ -14,6 +14,7 @@ export default class EmailTransformer extends BaseTransformer<Email> {
       'senderName',
       'senderEmail',
       'replyTo',
+      'smtpConnectorId',
       'htmlContent',
       'bodyContent',
       'textContent',

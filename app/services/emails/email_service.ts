@@ -1,3 +1,5 @@
+import SmtpConnector from '#models/smtp_connector'
+import BusinessRuleViolation from '#exceptions/business_rule_violation'
 import { inject } from '@adonisjs/core'
 import type User from '#models/user'
 import type Project from '#models/project'
@@ -22,6 +24,7 @@ export interface EmailPayload {
   senderName: string
   senderEmail: string
   replyTo?: string | null
+  smtpConnectorId?: number | null
   htmlContent: string
   textContent?: string | null
 }
@@ -31,6 +34,7 @@ export interface EmailFromTemplateOverrides {
   senderName: string
   senderEmail: string
   replyTo?: string | null
+  smtpConnectorId?: number | null
   preheader?: string | null
 }
 
@@ -49,6 +53,7 @@ export interface EmailFromLayoutPayload {
   senderName: string
   senderEmail: string
   replyTo?: string | null
+  smtpConnectorId?: number | null
   bodyContent: string
   textContent?: string | null
 }
@@ -57,7 +62,18 @@ export interface EmailFromLayoutPayload {
 export default class EmailService {
   constructor(protected googleTranslateService: GoogleTranslateService) {}
 
+  async #assertConnectorInProject(projectId: number, smtpConnectorId?: number | null) {
+    if (!smtpConnectorId) return
+    const connector = await SmtpConnector.query()
+      .where('id', smtpConnectorId)
+      .where('projectId', projectId)
+      .first()
+    if (!connector) throw new BusinessRuleViolation('This SMTP connector does not exist.')
+  }
+
   async create(project: Project, actor: User, payload: EmailPayload): Promise<Email> {
+    await this.#assertConnectorInProject(project.id, payload.smtpConnectorId)
+
     const email = await Email.create({
       projectId: project.id,
       emailTemplateId: null,
@@ -68,6 +84,7 @@ export default class EmailService {
       senderName: payload.senderName,
       senderEmail: payload.senderEmail,
       replyTo: payload.replyTo ?? null,
+      smtpConnectorId: payload.smtpConnectorId ?? null,
       htmlContent: payload.htmlContent,
       textContent: payload.textContent ?? null,
       status: 'draft',
@@ -91,6 +108,8 @@ export default class EmailService {
     actor: User,
     overrides: EmailFromTemplateOverrides
   ): Promise<Email> {
+    await this.#assertConnectorInProject(project.id, overrides.smtpConnectorId)
+
     const email = await Email.create({
       projectId: project.id,
       emailTemplateId: template.id,
@@ -101,6 +120,7 @@ export default class EmailService {
       senderName: overrides.senderName,
       senderEmail: overrides.senderEmail,
       replyTo: overrides.replyTo ?? null,
+      smtpConnectorId: overrides.smtpConnectorId ?? null,
       htmlContent: template.htmlContent,
       textContent: template.textContent,
       status: 'draft',
@@ -125,6 +145,8 @@ export default class EmailService {
     actor: User,
     payload: EmailFromLayoutPayload
   ): Promise<Email> {
+    await this.#assertConnectorInProject(project.id, payload.smtpConnectorId)
+
     const email = await Email.create({
       projectId: project.id,
       emailTemplateId: null,
@@ -135,6 +157,7 @@ export default class EmailService {
       senderName: payload.senderName,
       senderEmail: payload.senderEmail,
       replyTo: payload.replyTo ?? null,
+      smtpConnectorId: payload.smtpConnectorId ?? null,
       htmlContent: null,
       bodyContent: payload.bodyContent,
       textContent: payload.textContent ?? null,
@@ -161,6 +184,8 @@ export default class EmailService {
    * (`EmailsController#update`).
    */
   async update(email: Email, actor: User, payload: EmailPayload): Promise<Email> {
+    await this.#assertConnectorInProject(email.projectId, payload.smtpConnectorId)
+
     email.merge({
       emailLayoutId: null,
       name: payload.name,
@@ -169,6 +194,7 @@ export default class EmailService {
       senderName: payload.senderName,
       senderEmail: payload.senderEmail,
       replyTo: payload.replyTo ?? null,
+      smtpConnectorId: payload.smtpConnectorId ?? null,
       htmlContent: payload.htmlContent,
       bodyContent: null,
       textContent: payload.textContent ?? null,
@@ -194,6 +220,8 @@ export default class EmailService {
     actor: User,
     payload: EmailFromLayoutPayload
   ): Promise<Email> {
+    await this.#assertConnectorInProject(email.projectId, payload.smtpConnectorId)
+
     email.merge({
       emailLayoutId: layout.id,
       name: payload.name,
@@ -202,6 +230,7 @@ export default class EmailService {
       senderName: payload.senderName,
       senderEmail: payload.senderEmail,
       replyTo: payload.replyTo ?? null,
+      smtpConnectorId: payload.smtpConnectorId ?? null,
       htmlContent: null,
       bodyContent: payload.bodyContent,
       textContent: payload.textContent ?? null,
@@ -237,6 +266,7 @@ export default class EmailService {
       senderName: email.senderName,
       senderEmail: email.senderEmail,
       replyTo: email.replyTo,
+      smtpConnectorId: email.smtpConnectorId,
       htmlContent: email.htmlContent,
       bodyContent: email.bodyContent,
       textContent: email.textContent,
@@ -285,6 +315,7 @@ export default class EmailService {
       senderName: email.senderName,
       senderEmail: email.senderEmail,
       replyTo: email.replyTo,
+      smtpConnectorId: email.smtpConnectorId,
       htmlContent: isLayoutLinked ? null : body,
       bodyContent: isLayoutLinked ? body : null,
       textContent,
