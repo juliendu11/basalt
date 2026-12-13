@@ -57,7 +57,7 @@ export class AuditLogSchema extends BaseModel {
 }
 
 export class BroadcastSchema extends BaseModel {
-  static $columns = ['completedAt', 'createdAt', 'emailId', 'htmlContent', 'id', 'name', 'projectId', 'recipientsCount', 'replyTo', 'scheduledAt', 'segmentId', 'senderEmail', 'senderName', 'status', 'subject', 'textContent', 'updatedAt'] as const
+  static $columns = ['completedAt', 'createdAt', 'emailId', 'htmlContent', 'id', 'name', 'projectId', 'recipientsCount', 'replyTo', 'scheduledAt', 'segmentId', 'senderEmail', 'senderName', 'smtpConnectorId', 'status', 'subject', 'textContent', 'updatedAt'] as const
   $columns = BroadcastSchema.$columns
   @column.dateTime()
   declare completedAt: DateTime | null
@@ -85,6 +85,8 @@ export class BroadcastSchema extends BaseModel {
   declare senderEmail: string | null
   @column()
   declare senderName: string | null
+  @column()
+  declare smtpConnectorId: number | null
   @column()
   declare status: string
   @column()
@@ -388,7 +390,7 @@ export class CustomFieldDefinitionSchema extends BaseModel {
 }
 
 export class EmailSchema extends BaseModel {
-  static $columns = ['bodyContent', 'createdAt', 'emailLayoutId', 'emailTemplateId', 'htmlContent', 'id', 'name', 'preheader', 'projectId', 'replyTo', 'senderEmail', 'senderName', 'status', 'subject', 'textContent', 'updatedAt'] as const
+  static $columns = ['bodyContent', 'createdAt', 'emailLayoutId', 'emailTemplateId', 'htmlContent', 'id', 'name', 'preheader', 'projectId', 'replyTo', 'senderEmail', 'senderName', 'smtpConnectorId', 'status', 'subject', 'textContent', 'updatedAt'] as const
   $columns = EmailSchema.$columns
   @column()
   declare bodyContent: string | null
@@ -414,6 +416,8 @@ export class EmailSchema extends BaseModel {
   declare senderEmail: string
   @column()
   declare senderName: string
+  @column()
+  declare smtpConnectorId: number | null
   @column()
   declare status: 'draft' | 'published'
   @column()

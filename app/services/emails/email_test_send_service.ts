@@ -2,7 +2,6 @@ import { inject } from '@adonisjs/core'
 import nodemailer from 'nodemailer'
 import type Project from '#models/project'
 import type Email from '#models/email'
-import SmtpConnector from '#models/smtp_connector'
 import SmtpConnectorService from '#services/smtp/smtp_connector_service'
 import { composeEmailHtml, composeEmailText } from '#services/emails/email_layout_composer'
 import {
@@ -36,11 +35,10 @@ export default class EmailTestSendService {
   constructor(protected smtpConnectorService: SmtpConnectorService) {}
 
   async send(project: Project, email: Email, testEmailAddress: string): Promise<void> {
-    const connector = await SmtpConnector.query()
-      .withScopes((scopes) => scopes.forProject(project))
-      .withScopes((scopes) => scopes.default())
-      .where('enabled', true)
-      .first()
+    const connector = await this.smtpConnectorService.resolveForSend(
+      project.id,
+      email.smtpConnectorId
+    )
 
     if (!connector) throw new NoSmtpConnectorError()
 

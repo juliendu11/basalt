@@ -107,6 +107,49 @@ test.group('Broadcasts', () => {
     assert.equal(broadcast.recipientsCount, 2)
   })
 
+  test("sends through the email's connector instead of the default", async ({ assert }) => {
+    const { owner, project, email, broadcast } = await fixtures()
+    // Nothing listens on port 1: a failed send proves this connector was used
+    const other = await smtpConnectorService.create(project, owner, {
+      name: 'Other',
+      host: '127.0.0.1',
+      port: 1,
+      username: 'u',
+      password: 'p',
+      encryption: 'none',
+      fromEmail: 'other@example.com',
+      fromName: 'Other',
+    })
+    await email.merge({ smtpConnectorId: other.id }).save()
+
+    await broadcastService.launch(broadcast, owner)
+    await broadcastService.start(broadcast.id)
+
+    await broadcast.refresh()
+    assert.equal(broadcast.smtpConnectorId, other.id)
+    const [row] = await deliveries(broadcast.id)
+    await assert.rejects(() => broadcastService.sendOne(row.id), /ECONNREFUSED/)
+  })
+
+  test('refuses a connector from another project on an email', async ({ assert }) => {
+    const { owner, email } = await fixtures()
+    const foreign = await fixtures()
+    const connector = await smtpConnectorService.resolveForSend(foreign.project.id)
+
+    await assert.rejects(
+      () =>
+        emailService.update(email, owner, {
+          name: email.name,
+          subject: email.subject,
+          senderName: email.senderName,
+          senderEmail: email.senderEmail,
+          htmlContent: email.htmlContent!,
+          smtpConnectorId: connector!.id,
+        }),
+      'This SMTP connector does not exist.'
+    )
+  })
+
   test('refuses to launch without an unsubscribe link', async ({ assert }) => {
     const { owner, broadcast } = await fixtures('<p>Hi</p>')
 

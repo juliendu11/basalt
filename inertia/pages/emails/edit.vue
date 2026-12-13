@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import VariablePicker from '~/components/variable_picker.vue'
+import SmtpConnectorSelect from '~/components/smtp_connector_select.vue'
 import { csrfHeaders } from '~/utils/csrf'
 import { htmlToText } from '~/utils/html_to_text'
 
@@ -17,11 +18,20 @@ const props = defineProps<{
     senderName: string
     senderEmail: string
     replyTo: string | null
+    smtpConnectorId: number | null
     htmlContent: string | null
     bodyContent: string | null
     textContent: string | null
     status: 'draft' | 'published'
   }
+  smtpConnectors: Array<{
+    id: number
+    name: string
+    enabled: boolean
+    isDefault: boolean
+    fromName: string
+    fromEmail: string
+  }>
   layouts: Array<{ id: number; name: string; htmlContent: string }>
 }>()
 
@@ -42,6 +52,12 @@ const htmlContentEl = ref<HTMLTextAreaElement | null>(null)
 const htmlContent = ref(props.email.htmlContent ?? '')
 const bodyContentEl = ref<HTMLTextAreaElement | null>(null)
 const bodyContent = ref(props.email.bodyContent ?? '')
+const smtpConnectorId = ref<number | ''>(props.email.smtpConnectorId ?? '')
+function prefillSender(sender: { fromName: string; fromEmail: string }) {
+  senderName.value = sender.fromName
+  senderEmail.value = sender.fromEmail
+}
+
 const textContentEl = ref<HTMLTextAreaElement | null>(null)
 const textContent = ref(props.email.textContent ?? '')
 const previewHtml = ref<string | null>(null)
@@ -163,6 +179,12 @@ async function openPreview(tab: 'html' | 'text' = 'html') {
         />
         <span v-if="errors.name" class="mt-1 text-sm text-error">{{ errors.name }}</span>
       </label>
+
+      <SmtpConnectorSelect
+        v-model="smtpConnectorId"
+        :connectors="smtpConnectors"
+        @prefill="prefillSender"
+      />
 
       <div class="flex gap-3">
         <label class="form-control flex-1">

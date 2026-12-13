@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { Head } from '@inertiajs/vue3'
 import { Form } from '@adonisjs/inertia/vue'
 import VariablePicker from '~/components/variable_picker.vue'
+import SmtpConnectorSelect from '~/components/smtp_connector_select.vue'
 import { htmlToText } from '~/utils/html_to_text'
 
 const props = defineProps<{
@@ -15,6 +16,14 @@ const props = defineProps<{
     defaultSenderEmail: string | null
   }
   templates: Array<{ id: number; name: string }>
+  smtpConnectors: Array<{
+    id: number
+    name: string
+    enabled: boolean
+    isDefault: boolean
+    fromName: string
+    fromEmail: string
+  }>
   layouts: Array<{ id: number; name: string; htmlContent: string; textContent: string | null }>
 }>()
 
@@ -24,8 +33,15 @@ const htmlContent = ref('')
 const bodyContentEl = ref<HTMLTextAreaElement | null>(null)
 const bodyContent = ref('')
 const subject = ref('')
-const senderName = ref(props.project.defaultSenderName ?? '')
-const senderEmail = ref(props.project.defaultSenderEmail ?? '')
+const defaultConnector = props.smtpConnectors.find((c) => c.isDefault)
+const senderName = ref(defaultConnector?.fromName ?? props.project.defaultSenderName ?? '')
+const senderEmail = ref(defaultConnector?.fromEmail ?? props.project.defaultSenderEmail ?? '')
+const smtpConnectorId = ref<number | ''>('')
+function prefillSender(sender: { fromName: string; fromEmail: string }) {
+  senderName.value = sender.fromName
+  senderEmail.value = sender.fromEmail
+}
+
 const textContentEl = ref<HTMLTextAreaElement | null>(null)
 const textContent = ref('')
 const previewTab = ref<'html' | 'text'>('html')
@@ -155,6 +171,12 @@ function generateTextFromHtml() {
         />
         <span v-if="errors.name" class="mt-1 text-sm text-error">{{ errors.name }}</span>
       </label>
+
+      <SmtpConnectorSelect
+        v-model="smtpConnectorId"
+        :connectors="smtpConnectors"
+        @prefill="prefillSender"
+      />
 
       <div class="flex gap-3">
         <label class="form-control flex-1">

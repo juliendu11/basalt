@@ -11,6 +11,8 @@ const replyTo = () => vine.string().trim().maxLength(254).email().optional()
 const htmlContent = () => vine.string().maxLength(HTML_CONTENT_MAX_LENGTH)
 const bodyContent = () => vine.string().maxLength(HTML_CONTENT_MAX_LENGTH)
 const textContent = () => vine.string().optional()
+// `null`/absent = project default; project ownership is checked by `EmailService`
+const smtpConnectorId = () => vine.number().nullable().optional()
 
 export const createEmailValidator = vine.create({
   name: name(),
@@ -19,6 +21,7 @@ export const createEmailValidator = vine.create({
   senderName: senderName(),
   senderEmail: senderEmail(),
   replyTo: replyTo(),
+  smtpConnectorId: smtpConnectorId(),
   htmlContent: htmlContent(),
   textContent: textContent(),
 })
@@ -30,6 +33,7 @@ export const updateEmailValidator = vine.create({
   senderName: senderName(),
   senderEmail: senderEmail(),
   replyTo: replyTo(),
+  smtpConnectorId: smtpConnectorId(),
   htmlContent: htmlContent(),
   textContent: textContent(),
 })
@@ -46,6 +50,7 @@ export const createEmailFromTemplateValidator = vine.create({
   senderName: senderName(),
   senderEmail: senderEmail(),
   replyTo: replyTo(),
+  smtpConnectorId: smtpConnectorId(),
   preheader: preheader(),
 })
 
@@ -62,6 +67,7 @@ export const createEmailFromLayoutValidator = vine.create({
   senderName: senderName(),
   senderEmail: senderEmail(),
   replyTo: replyTo(),
+  smtpConnectorId: smtpConnectorId(),
   preheader: preheader(),
   bodyContent: bodyContent(),
   textContent: textContent(),
@@ -85,6 +91,7 @@ export const updateEmailFromLayoutValidator = vine.create({
   senderName: senderName(),
   senderEmail: senderEmail(),
   replyTo: replyTo(),
+  smtpConnectorId: smtpConnectorId(),
   bodyContent: bodyContent(),
   textContent: textContent(),
 })

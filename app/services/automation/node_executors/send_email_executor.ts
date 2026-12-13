@@ -6,7 +6,7 @@ import type Contact from '#models/contact'
 import CampaignVersion from '#models/campaign_version'
 import Campaign from '#models/campaign'
 import Project from '#models/project'
-import SmtpConnector from '#models/smtp_connector'
+import SmtpConnectorService from '#services/smtp/smtp_connector_service'
 import IdempotentOperation from '#services/jobs/idempotent_operation'
 import EmailDispatchService from '#services/emails/email_dispatch_service'
 import RetryableError from '#exceptions/retryable_error'
@@ -16,6 +16,7 @@ import type { NextStep, NodeExecutor } from '#services/automation/node_executor'
 interface FrozenSendEmailConfig {
   emailId: number
   smtpConnectorId?: number
+  emailSmtpConnectorId?: number | null
   subject: string
   htmlContent: string
   textContent: string | null
@@ -40,7 +41,8 @@ const TERMINAL_STATUSES = ['sent', 'delivered', 'failed', 'bounced']
 export default class SendEmailExecutor implements NodeExecutor {
   constructor(
     protected idempotentOperation: IdempotentOperation,
-    protected emailDispatchService: EmailDispatchService
+    protected emailDispatchService: EmailDispatchService,
+    protected smtpConnectorService: SmtpConnectorService
   ) {}
 
   async execute(
@@ -63,7 +65,11 @@ export default class SendEmailExecutor implements NodeExecutor {
     const idempotencyKey = `${execution.id}:${node.id}`
     const now = DateTime.now().toSQL({ includeOffset: false })
 
-    const connector = await this.#resolveConnector(campaign.projectId, config.smtpConnectorId)
+    const connector = await this.smtpConnectorService.resolveForSend(
+      campaign.projectId,
+      // The node's own choice wins over the email's (frozen at publish)
+      config.smtpConnectorId ?? config.emailSmtpConnectorId
+    )
 
     const reservation = await this.idempotentOperation.reserve({
       table: 'email_deliveries',
@@ -161,25 +167,6 @@ export default class SendEmailExecutor implements NodeExecutor {
 
       throw classified
     }
-  }
-
-  async #resolveConnector(
-    projectId: number,
-    smtpConnectorId?: number
-  ): Promise<SmtpConnector | null> {
-    if (smtpConnectorId) {
-      return SmtpConnector.query()
-        .where('id', smtpConnectorId)
-        .where('projectId', projectId)
-        .where('enabled', true)
-        .first()
-    }
-
-    return SmtpConnector.query()
-      .withScopes((scopes) => scopes.forProject({ id: projectId }))
-      .withScopes((scopes) => scopes.default())
-      .where('enabled', true)
-      .first()
   }
 
   async #resolveCampaignAndProject(

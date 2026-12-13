@@ -3,6 +3,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import Email from '#models/email'
 import EmailTemplate from '#models/email_template'
 import EmailLayout from '#models/email_layout'
+import SmtpConnector from '#models/smtp_connector'
 import EmailPolicy from '#policies/email_policy'
 import EmailService from '#services/emails/email_service'
 import EmailTestSendService from '#services/emails/email_test_send_service'
@@ -34,6 +35,22 @@ export default class EmailsController {
     protected emailTestSendService: EmailTestSendService
   ) {}
 
+  async #smtpConnectorOptions(project: { id: number }) {
+    const connectors = await SmtpConnector.query()
+      .withScopes((scopes) => scopes.forProject(project))
+      .orderBy('name', 'asc')
+
+    // Explicit pick: host, username and password never reach the page
+    return connectors.map(({ id, name, enabled, isDefault, fromName, fromEmail }) => ({
+      id,
+      name,
+      enabled,
+      isDefault: Boolean(isDefault),
+      fromName,
+      fromEmail,
+    }))
+  }
+
   async index({ project, inertia }: HttpContext) {
     const emails = await Email.query()
       .withScopes((scopes) => scopes.forProject(project))
@@ -48,19 +65,21 @@ export default class EmailsController {
   async create({ project, bouncer, inertia }: HttpContext) {
     await bouncer.with(EmailPolicy).authorize('create', project)
 
-    const [templates, layouts] = await Promise.all([
+    const [templates, layouts, smtpConnectors] = await Promise.all([
       EmailTemplate.query()
         .withScopes((scopes) => scopes.forProject(project))
         .orderBy('name', 'asc'),
       EmailLayout.query()
         .withScopes((scopes) => scopes.forProject(project))
         .orderBy('name', 'asc'),
+      this.#smtpConnectorOptions(project),
     ])
 
     return inertia.render('emails/create', {
       project: ProjectTransformer.transform(project),
       templates: EmailTemplateTransformer.transform(templates),
       layouts: EmailLayoutTransformer.transform(layouts),
+      smtpConnectors,
     })
   }
 
@@ -146,6 +165,7 @@ export default class EmailsController {
       // offer switching to a different layout — see "change layout" in
       // emails/edit.vue.
       layouts: EmailLayoutTransformer.transform(layouts),
+      smtpConnectors: await this.#smtpConnectorOptions(project),
     })
   }
 
@@ -265,8 +285,8 @@ export default class EmailsController {
 
   /**
    * Sends a real, one-off test send to an arbitrary address via the
-   * project's default connector (docs/plans/09-emails.md § User flows) —
-   * see `EmailTestSendService` for what it does and deliberately skips.
+   * email's connector, else the project default (docs/plans/09-emails.md §
+   * User flows) — see `EmailTestSendService` for what it does and deliberately skips.
    */
   async sendTest({ project, params, request, bouncer, response, session }: HttpContext) {
     await bouncer.with(EmailPolicy).authorize('update', project)

@@ -126,6 +126,19 @@ export default class SmtpConnectorService {
     await SmtpConnectorDeleted.dispatch(connector, actor)
   }
 
+  /**
+   * The connector a send goes through: the one asked for, else the project's
+   * default. No fallback when the asked one is disabled.
+   */
+  resolveForSend(projectId: number, smtpConnectorId?: number | null) {
+    const query = SmtpConnector.query()
+      .withScopes((scopes) => scopes.forProject({ id: projectId }))
+      .where('enabled', true)
+
+    if (smtpConnectorId) return query.where('id', smtpConnectorId).first()
+    return query.withScopes((scopes) => scopes.default()).first()
+  }
+
   /** Transaction: unsets the project's previous default, sets the new one. */
   async setDefault(connector: SmtpConnector, actor: User): Promise<SmtpConnector> {
     await db.transaction(async (trx) => {

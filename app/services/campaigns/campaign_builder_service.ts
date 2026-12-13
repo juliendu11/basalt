@@ -170,6 +170,8 @@ export default class CampaignBuilderService {
           senderName: email.senderName,
           senderEmail: email.senderEmail,
           replyTo: email.replyTo,
+          // Separate key: `smtpConnectorId` is the node's own override
+          emailSmtpConnectorId: email.smtpConnectorId,
         }
         await node.save()
       }
