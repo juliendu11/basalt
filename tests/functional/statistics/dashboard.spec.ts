@@ -7,6 +7,7 @@ import OrganizationService from '#services/organizations/organization_service'
 import ProjectService from '#services/projects/project_service'
 import ContactService from '#services/contacts/contact_service'
 import CampaignService from '#services/campaigns/campaign_service'
+import EmailService from '#services/emails/email_service'
 import OrganizationMembershipService from '#services/organizations/organization_membership_service'
 
 const organizationService = new OrganizationService()
@@ -151,5 +152,70 @@ test.group('Statistics dashboard (functional)', () => {
       .redirects(0)
 
     response.assertStatus(302)
+  })
+})
+
+test.group('Email statistics (functional)', () => {
+  test('totals only the deliveries of that email', async ({ client, assert }) => {
+    const { owner, organization, project } = await createProject()
+    const contact = await contactService.create(project, owner, { email: 'a@example.com' })
+    const emailService = await app.container.make(EmailService)
+    const content = {
+      subject: 'Hi',
+      htmlContent: '<p>Hi</p>',
+      senderName: 'Acme',
+      senderEmail: 'no-reply@acme.test',
+    }
+    const email = await emailService.create(project, owner, { name: 'One', ...content })
+    const other = await emailService.create(project, owner, { name: 'Two', ...content })
+
+    const now = DateTime.now().toSQL({ includeOffset: false })
+    const delivery = { project_id: project.id, contact_id: contact.id, status: 'sent' }
+    const [deliveryId] = await db
+      .table('email_deliveries')
+      .insert({ ...delivery, email_id: email.id, idempotency_key: 'a', created_at: now })
+    await db
+      .table('email_deliveries')
+      .insert({ ...delivery, email_id: other.id, idempotency_key: 'b', created_at: now })
+    // Two opens of the same delivery count once.
+    const open = {
+      project_id: project.id,
+      contact_id: contact.id,
+      email_delivery_id: deliveryId,
+      type: 'opened',
+      occurred_at: now,
+    }
+    await db.table('email_events').multiInsert([open, open])
+
+    const response = await client
+      .get(`/organizations/${organization.id}/projects/${project.id}/emails/${email.id}/statistics`)
+      .loginAs(owner)
+
+    response.assertStatus(200)
+    const { stats } = inertiaProps(response.text())
+    assert.equal(stats.sent, 1)
+    assert.equal(stats.opened, 1)
+    assert.equal(stats.openRate, 1)
+  })
+
+  test('404s on an email of another project', async ({ client }) => {
+    const a = await createProject('A')
+    const b = await createProject('B')
+    const emailService = await app.container.make(EmailService)
+    const email = await emailService.create(b.project, b.owner, {
+      name: 'One',
+      subject: 'Hi',
+      htmlContent: '<p>Hi</p>',
+      senderName: 'Acme',
+      senderEmail: 'no-reply@acme.test',
+    })
+
+    const response = await client
+      .get(
+        `/organizations/${a.organization.id}/projects/${a.project.id}/emails/${email.id}/statistics`
+      )
+      .loginAs(a.owner)
+
+    response.assertStatus(404)
   })
 })

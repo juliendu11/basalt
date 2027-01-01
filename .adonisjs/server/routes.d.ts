@@ -134,6 +134,7 @@ export type ScannedRoutes = {
     'campaigns.versions.restore': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'versionId': ParamValue} }
     'campaigns.versions.destroy': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'versionId': ParamValue} }
     'statistics.dashboard': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'statistics.email': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'emailId': ParamValue} }
     'statistics.campaign': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue} }
     'statistics.campaignNode': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'nodeId': ParamValue} }
     'audit_log.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
@@ -203,6 +204,7 @@ export type ScannedRoutes = {
     'campaigns.builder.show': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue} }
     'campaigns.versions.show': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'versionId': ParamValue} }
     'statistics.dashboard': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'statistics.email': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'emailId': ParamValue} }
     'statistics.campaign': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue} }
     'statistics.campaignNode': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'nodeId': ParamValue} }
     'audit_log.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
@@ -262,6 +264,7 @@ export type ScannedRoutes = {
     'campaigns.builder.show': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue} }
     'campaigns.versions.show': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'versionId': ParamValue} }
     'statistics.dashboard': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }
+    'statistics.email': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'emailId': ParamValue} }
     'statistics.campaign': { paramsTuple: [ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue} }
     'statistics.campaignNode': { paramsTuple: [ParamValue,ParamValue,ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue,'campaignId': ParamValue,'nodeId': ParamValue} }
     'audit_log.index': { paramsTuple: [ParamValue,ParamValue]; params: {'organizationId': ParamValue,'projectId': ParamValue} }

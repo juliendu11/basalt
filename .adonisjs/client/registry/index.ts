@@ -786,6 +786,12 @@ const routes = {
     tokens: [{"old":"/organizations/:organizationId/projects/:projectId/dashboard","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/dashboard","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/dashboard","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/dashboard","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/dashboard","type":0,"val":"dashboard","end":""}],
     types: placeholder as Registry['statistics.dashboard']['types'],
   },
+  'statistics.email': {
+    methods: ["GET","HEAD"],
+    pattern: '/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics',
+    tokens: [{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":0,"val":"organizations","end":""},{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":1,"val":"organizationId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":0,"val":"projects","end":""},{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":1,"val":"projectId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":0,"val":"emails","end":""},{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":1,"val":"emailId","end":""},{"old":"/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics","type":0,"val":"statistics","end":""}],
+    types: placeholder as Registry['statistics.email']['types'],
+  },
   'statistics.campaign': {
     methods: ["GET","HEAD"],
     pattern: '/organizations/:organizationId/projects/:projectId/campaigns/:campaignId/statistics',

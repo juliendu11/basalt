@@ -3,6 +3,7 @@ import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import type Project from '#models/project'
 import type Campaign from '#models/campaign'
+import type Email from '#models/email'
 import Contact from '#models/contact'
 import CampaignNode from '#models/campaign_node'
 import ProjectDailyStat from '#models/project_daily_stat'
@@ -37,6 +38,8 @@ export interface ProjectSummary extends StatisticsSummary {
   contactsTotal: number
   contactsActive: number
 }
+
+export type EmailPerformance = Omit<NodePerformance, 'nodeId' | 'clientKey' | 'subject'>
 
 export interface NodePerformance {
   nodeId: number
@@ -207,6 +210,49 @@ export default class StatisticsService {
         clickRate,
       }
     })
+  }
+
+  /**
+   * Lifetime totals of one email across every campaign and broadcast that
+   * sent it — real-time only, like `campaignNodePerformance`.
+   */
+  async emailPerformance(email: Email): Promise<EmailPerformance> {
+    const statusRows = await db
+      .from('email_deliveries')
+      .where('email_id', email.id)
+      .whereIn('status', ['sent', 'delivered', 'bounced', 'failed'])
+      .select('status')
+      .count('* as total')
+      .groupBy('status')
+
+    const eventRows = await db
+      .from('email_events')
+      .join('email_deliveries', 'email_deliveries.id', 'email_events.email_delivery_id')
+      .where('email_deliveries.email_id', email.id)
+      .whereIn('email_events.type', ['opened', 'clicked'])
+      .select('email_events.type')
+      .countDistinct('email_events.email_delivery_id as total')
+      .groupBy('email_events.type')
+
+    const counts = emptyCounts()
+    for (const row of statusRows) {
+      counts[row.status as 'sent' | 'delivered' | 'bounced' | 'failed'] = toNumber(row.total)
+    }
+    for (const row of eventRows) {
+      counts[row.type as 'opened' | 'clicked'] = toNumber(row.total)
+    }
+
+    const { openRate, clickRate } = rates(counts)
+    return {
+      sent: counts.sent,
+      delivered: counts.delivered,
+      opened: counts.opened,
+      clicked: counts.clicked,
+      bounced: counts.bounced,
+      failed: counts.failed,
+      openRate,
+      clickRate,
+    }
   }
 
   async timeSeries(project: Project, period: Period): Promise<ProjectDailyStat[]> {

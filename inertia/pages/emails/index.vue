@@ -94,6 +94,17 @@ function confirmDeletion(event: MouseEvent) {
             </span>
           </td>
           <td class="flex flex-wrap gap-2">
+            <Link
+              class="btn btn-xs"
+              route="statistics.email"
+              :params="{
+                organizationId: project.organizationId,
+                projectId: project.id,
+                emailId: email.id,
+              }"
+            >
+              Stats
+            </Link>
             <Form
               method="post"
               route="emails.duplicate"

@@ -1567,6 +1567,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/statistics/statistics_controller').default['dashboard']>>>
     }
   }
+  'statistics.email': {
+    methods: ["GET","HEAD"]
+    pattern: '/organizations/:organizationId/projects/:projectId/emails/:emailId/statistics'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { organizationId: ParamValue; projectId: ParamValue; emailId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/statistics/statistics_controller').default['email']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/statistics/statistics_controller').default['email']>>>
+    }
+  }
   'statistics.campaign': {
     methods: ["GET","HEAD"]
     pattern: '/organizations/:organizationId/projects/:projectId/campaigns/:campaignId/statistics'

@@ -35,6 +35,7 @@ declare module '@adonisjs/inertia/types' {
     'emails/create': ExtractProps<(typeof import('../../inertia/pages/emails/create.vue'))['default']>
     'emails/edit': ExtractProps<(typeof import('../../inertia/pages/emails/edit.vue'))['default']>
     'emails/index': ExtractProps<(typeof import('../../inertia/pages/emails/index.vue'))['default']>
+    'emails/statistics': ExtractProps<(typeof import('../../inertia/pages/emails/statistics.vue'))['default']>
     'errors/not_found': ExtractProps<(typeof import('../../inertia/pages/errors/not_found.vue'))['default']>
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.vue'))['default']>
     'invitations/show': ExtractProps<(typeof import('../../inertia/pages/invitations/show.vue'))['default']>
