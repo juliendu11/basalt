@@ -576,6 +576,9 @@ router
                   .get('/dashboard', [controllers.statistics.Statistics, 'dashboard'])
                   .as('statistics.dashboard')
                 router
+                  .get('/emails/:emailId/statistics', [controllers.statistics.Statistics, 'email'])
+                  .as('statistics.email')
+                router
                   .get('/campaigns/:campaignId/statistics', [
                     controllers.statistics.Statistics,
                     'campaign',

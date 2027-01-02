@@ -2,9 +2,11 @@ import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import Campaign from '#models/campaign'
+import Email from '#models/email'
 import BusinessRuleViolation from '#exceptions/business_rule_violation'
 import ProjectTransformer from '#transformers/project_transformer'
 import CampaignTransformer from '#transformers/campaign_transformer'
+import EmailTransformer from '#transformers/email_transformer'
 import StatisticsService, {
   resolvePeriod,
   type Period,
@@ -99,6 +101,19 @@ export default class StatisticsController {
       project: ProjectTransformer.transform(project),
       campaign: CampaignTransformer.transform(campaign),
       node,
+    })
+  }
+
+  async email({ project, params, inertia }: HttpContext) {
+    const email = await Email.query()
+      .withScopes((scopes) => scopes.forProject(project))
+      .where('id', params.emailId)
+      .firstOrFail()
+
+    return inertia.render('emails/statistics', {
+      project: ProjectTransformer.transform(project),
+      email: EmailTransformer.transform(email),
+      stats: await this.statisticsService.emailPerformance(email),
     })
   }
 

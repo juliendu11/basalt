@@ -182,6 +182,7 @@ export interface ApiDefinition {
   }
   statistics: {
     dashboard: typeof routes['statistics.dashboard']
+    email: typeof routes['statistics.email']
     campaign: typeof routes['statistics.campaign']
     campaignNode: typeof routes['statistics.campaignNode']
   }
